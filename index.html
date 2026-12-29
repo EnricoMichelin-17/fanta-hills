@@ -118,13 +118,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}.conf i{position:absolute;top:-20px;width:11px;height:17px;border-radius:2px;animation:cade 2.4s ease-in both}@keyframes cade{to{transform:translate(var(--x),110vh) rotate(720deg)}}@media(prefers-reduced-motion:reduce){.conf{display:none}}
 #sotto{font-weight:700;color:#ffe14a;margin:-4px 0 6px}#wheel{max-width:340px;margin:16px auto 0}#wheel svg{display:block;width:100%}#disco{transform-origin:0 0}
 #io{position:relative;z-index:3}#scena .maxi{width:150px;height:150px;margin:0 auto 14px;display:block;animation:none}
+#cta{background:#ffe14a;color:#06303a;border-radius:20px;padding:16px 18px;margin-bottom:14px}#cta .row{margin-top:12px}#cta .go{background:#c81743;color:#fff}#cta button:not(.go){background:#fff3a8}
 </style></head><body><div id="rete" role="status" hidden>Sei senza rete: riprovo da solo</div>
 <script src="firebase-app-compat.js"></script><script src="firebase-database-compat.js"></script><script src="config.js"></script><script src="rete.js"></script>
 <header data-w="villa">
 <div class="band top"><div class="in"><button id="io" hidden></button><span id="punt">In onda dal 31 dicembre</span><h1 id="titolo">Fanta<br>Hills</h1><p id="sotto">Tre giorni in villa, nessuno è innocente</p><p id="stato">Carico la classifica…</p><p id="mezz" hidden></p></div></div>
 <svg id="monte" viewBox="0 0 400 360" role="img" aria-label="Il palco davanti alla villa: più punti fai, più alta è la tua colonna"></svg>
 </header>
-<section data-w="villa" class="band" style="padding-bottom:0"><div class="in"><p id="voce" hidden></p></div></section>
+<section data-w="villa" class="band" style="padding-bottom:0"><div class="in"><div id="cta" hidden><p><b>Vuoi giocare?</b> Accedi al tuo personaggio o creane uno. Per guardare non serve niente.</p><div class="row"><button class="go" data-crea>Crea il personaggio</button><button data-crea="mio" id="ripr">Ho già il mio</button></div></div><p id="voce" hidden></p></div></section>
 <section data-w="villa" class="band"><div class="in"><h2>Il cast</h2>
 <div class="row chips" id="filt" style="margin-top:14px"></div>
 <ol id="rank" tabindex="0" aria-label="Concorrenti in ordine di punti"></ol><div class="row" id="scorri"><button data-sc="-1" aria-label="Concorrenti precedenti">‹</button><button data-sc="1" aria-label="Concorrenti successivi">›</button></div>
@@ -139,7 +140,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <li><b>Porta in tribunale chi se lo merita.</b> Se perdi la causa, paghi metà dei punti.</li>
 <li><b>Confessati e fai foto.</b> Finisce tutto nel gran finale.</li>
 <li><b>Fai girare la ruota.</b> Quando nessuno si offre, decide lei.</li>
-<li><b>Il personaggio è tuo.</b> Lo cambi solo tu, con il tuo PIN.</li></ol></details></div></section>
+<li><b>Il personaggio è tuo.</b> Per guardare non serve niente. Per segnare, votare e modificare accedi col tuo PIN.</li></ol></details></div></section>
 <section data-w="prove" class="band sun"><div class="in"><h2>Da confermare</h2><ul id="att"></ul></div></section>
 <section data-w="prove" class="band alt"><div class="in">
 <div class="row spread"><h2>Le prove</h2><button id="addX">Proponi un compito</button></div>
@@ -304,10 +305,10 @@ function render(){
  const left=Math.round((new Date(2026,11,31)-new Date(new Date().setHours(0,0,0,0)))/864e5);
  if(loaded)$('stato').textContent=!P.length?'La villa è vuota. Chi entra per primo?':n>DAYS[2][0]&&top.s>0?`Sfida finita: vince ${top.name} con ${top.s} punti.`:left>0?`${left===1?'Manca 1 giorno':`Mancano ${left} giorni`} alla partenza. Per ora sono prove.`:top.s>0?`In testa c'è ${top.name} con ${top.s} punti.`:'Nessun punto ancora. Chi comincia?';
  const T=S.nome||'Fanta Hills',pa=T.split(' '),lun=Math.max(...pa.map(w=>w.length));if($('titolo').dataset.t!==T){$('titolo').dataset.t=T;$('titolo').innerHTML=pa.map(esc).join('<br>');$('titolo').style.fontSize=`min(${Math.min(17,130/Math.max(5,lun)).toFixed(1)}vw,96px)`}
- $('io').hidden=!loaded||!db;$('io').className=mio?'':'solo';$('io').innerHTML=mio?ico(me)+esc(mio.name):'Entra nel cast';
+ $('io').hidden=!loaded||!db;$('io').className=mio?'':'solo';$('io').innerHTML=mio?ico(me)+esc(mio.name):P.length?'Accedi':'Crea personaggio';$('cta').hidden=!loaded||!db||!!mio;$('ripr').hidden=!P.length;
  mountain();
  $('filt').innerHTML=[['all','Totale'],...DAYS].map(([v,t])=>`<button data-f="${v}" aria-pressed="${v===filter}">${t}</button>`).join('');
- $('rank').innerHTML=r.map((p,i)=>`<li>${fondo(p)}<span class="num pos">${i+1}</span><button class="face" data-pf="${esc(p.id)}" aria-label="Apri il profilo di ${esc(p.name)}">${figure(p)}</button><b>${esc(p.name)}</b><small>${esc(p.motto||MOTTI[(p.c||0)%MOTTI.length])}</small><span class="num pt">${p.s}</span></li>`).join('')||'<li style="padding:24px;background:#0c4550">Ancora nessuno. Crea il tuo personaggio con "Entra nel cast".</li>';
+ $('rank').innerHTML=r.map((p,i)=>`<li>${fondo(p)}<span class="num pos">${i+1}</span><button class="face" data-pf="${esc(p.id)}" aria-label="Apri il profilo di ${esc(p.name)}">${figure(p)}</button><b>${esc(p.name)}</b><small>${esc(p.motto||MOTTI[(p.c||0)%MOTTI.length])}</small><span class="num pt">${p.s}</span></li>`).join('')||'<li style="padding:24px;background:#0c4550">Ancora nessuno. Crea il tuo personaggio per primo.</li>';
  $('scorri').hidden=P.length<3;
  const g=live?GOLD[n]:null;
  $('chores').innerHTML=['Cucina','Casa','Strada','Altro'].map(cat=>{const l=chores().filter(c=>c.cat===cat);return l.length?`<div><h3>${cat}</h3>${l.map(c=>{const b=B[c.id]||0,o=c.id===g;return`<div class="ch${o?' oro':''}"><button class="do" data-do="${esc(c.id)}"><span class="num">${(c.pts+b)*(o?2:1)}</span><span>${esc(c.name)}${o?'<small>Faccenda d\'oro: oggi vale doppio</small>':b?`<small>Bonus di ${b} punti</small>`:''}</span></button><button class="bid" data-bid="${esc(c.id)}" aria-label="Alza di 5 punti: ${esc(c.name)}">+5</button></div>`}).join('')}</div>`:''}).join('');
@@ -373,11 +374,11 @@ function nomeOk(v,io){let n=v.trim().replace(/\s+/g,' ');if(!n)return['Scrivi il
 const pinIn=t=>`<h3><label for="pi">${t}</label></h3><input id="pi" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">`;
 function dentro(id){me=id;LS.set('vh-me',id);render()}
 function entra(vecchio){if(db&&!loaded)return toast('Un attimo, sto aprendo la villa…');if(!db)return toast('Dati non raggiungibili: controlla la connessione.');
- if(vecchio){open('Bentornato',`<h3>Chi sei?</h3>${chips('one',people())}${pinIn('Il tuo PIN')}<small style="margin-top:8px">L'hai dimenticato? Chiedi a chi ha aperto la villa di toglierti dal cast, poi rientra.</small><div class="row" style="margin-top:14px"><button type="button" id="cambia">Sono nuovo</button></div>`,'Entra',async()=>{const id=picked('one')[0],pin=$('pi').value,p=P.find(x=>x.id===id);if(!p)return'Scegli il tuo personaggio.';if(!/^\d{4}$/.test(pin))return'Il PIN è di 4 cifre.';const h=await pinH(id,pin);if(!p.pin){if(!await write(()=>db.doc('players/'+id).update({pin:h})))return false}else if(p.pin!==h)return'PIN sbagliato.';dentro(id);toast('Bentornato in villa, '+p.name);return true});$('cambia').onclick=()=>entra(false);return}
- open('Entra nel cast',`<h3><label for="nm">Il tuo nome</label></h3><input id="nm" maxlength="17" autocomplete="given-name" placeholder="Solo il nome">${pinIn('Scegli un PIN di 4 cifre')}<small style="margin-top:8px">Serve per rientrare da un altro telefono e perché nessuno tocchi il tuo personaggio. Non usare quello della banca.</small>${P.length?'<div class="row" style="margin-top:14px"><button type="button" id="cambia">Ho già un personaggio</button></div>':''}`,'Crea il personaggio',async()=>{
+ if(vecchio){open('Accedi al personaggio',`<h3>Chi sei?</h3>${chips('one',people())}${pinIn('PIN del personaggio')}<small style="margin-top:8px">L'hai dimenticato? Chiedi a chi ha aperto la villa di toglierti dal cast, poi rientra.</small><div class="row" style="margin-top:14px"><button type="button" id="cambia">Sono nuovo</button></div>`,'Entra',async()=>{const id=picked('one')[0],pin=$('pi').value,p=P.find(x=>x.id===id);if(!p)return'Scegli il tuo personaggio.';if(!/^\d{4}$/.test(pin))return'Il PIN è di 4 cifre.';const h=await pinH(id,pin);if(!p.pin){if(!await write(()=>db.doc('players/'+id).update({pin:h})))return false}else if(p.pin!==h)return'PIN sbagliato.';dentro(id);toast('Bentornato in villa, '+p.name);return true});$('cambia').onclick=()=>entra(false);return}
+ open('Crea il personaggio',`<h3><label for="nm">Il tuo nome</label></h3><input id="nm" maxlength="17" autocomplete="given-name" placeholder="Solo il nome">${pinIn('PIN del personaggio, 4 cifre')}<small style="margin-top:8px">Lo metti una volta per telefono, poi segni punti, voti e modifichi il tuo profilo. Non usare quello della banca.</small>${P.length?'<div class="row" style="margin-top:14px"><button type="button" id="cambia">Ho già un personaggio</button></div>':''}`,'Crea il personaggio',async()=>{
   const[e,n]=nomeOk($('nm').value),pin=$('pi').value;if(e)return e;if(!/^\d{4}$/.test(pin))return'Il PIN deve avere 4 cifre.';if(P.length>=20)return'Il cast è al completo: 20 concorrenti.';const id=nuovoId('p'),c=Math.max(-1,...P.map(p=>p.c||0))+1;
   const ok=await write(async()=>db.doc('players/'+id).set({name:n,c,av:{...rnd(),sfondo:c*5%16,fantasia:0},pin:await pinH(id,pin),at:Date.now()}));if(ok){dentro(id);setTimeout(()=>{if(io())avatar(id)},350)}return ok});if($('cambia'))$('cambia').onclick=()=>entra(true)}
-const serve=()=>{if(io())return true;entra(false);return false};
+const serve=()=>{if(io())return true;entra(P.length>0);return false};
 // ---- azioni
 function doChore(id){const c=chores().find(x=>x.id===id);if(!c||!serve())return;
  open(c.name,`${P.length>1?`<h3>L'hai fatto con qualcuno?</h3>${chips('who',people([me]))}<small style="margin-top:6px">Se siete in più di uno, i punti si dividono.</small>`:''}${c.q?`<h3>Quante mezz'ore di guida?</h3>${chips('qty',[1,2,3,4,5,6,8,10,12].map(n=>[String(n),String(n)]),['1'])}`:''}<h3>Che giorno?</h3>${chips('day',DAYS,[today()])}`,'L\'ho fatto',()=>{
@@ -433,7 +434,7 @@ function opzioni(){if(!capo())return;let sure=false;open('Regia',`<h3><label for
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||film.contains(b))return;const d=b.dataset;
  if(d.lk){if(!serve())return;const[c,id]=d.lk.split('/'),on=b.getAttribute('aria-pressed')!=='true';if(await write(()=>db.doc(c+'/'+id).update({like:{[me]:on}}))){b.setAttribute('aria-pressed',on);b.lastChild.textContent=+b.lastChild.textContent+(dlg.contains(b)?on?1:-1:0)}return}
  if(dlg.contains(b))return;
- if(d.go)vai(d.go);else if(d.px!==undefined)prof.close();else if(d.pf)profilo(d.pf);else if(b.id==='io')io()?profilo(me):entra(false);
+ if(d.go)vai(d.go);else if(d.px!==undefined)prof.close();else if(d.pf)profilo(d.pf);else if(d.crea!==undefined)entra(d.crea==='mio');else if(b.id==='io')io()?profilo(me):entra(P.length>0);
  else if(d.acc)accusa(d.acc);
  else if(d.esci!==undefined){me=null;LS.set('vh-me',null);prof.close();render();toast('Sei uscito. Per rientrare serve il PIN.')}
  else if(d.via){const io_=d.via===me;open(io_?'Vuoi lasciare la villa?':'Togliere dal cast '+name(d.via)+'?','<p style="margin-top:12px">Il personaggio e i suoi punti spariscono dalla classifica. Quello che ha fatto resta nel diario.</p>','Togli',async()=>{const ok=await write(()=>db.doc('players/'+d.via).delete(),'Ha lasciato la villa');if(ok){if(io_){me=null;LS.set('vh-me',null)}prof.close();render()}return ok})}
@@ -454,7 +455,7 @@ render();
  db=await window.claude?.use?.('db')??null;
  if(!db){clearTimeout(slow);$('stato').textContent='Ti serve il link completo del gruppo: chiedilo a chi ha organizzato.';return}
  const err=()=>{clearTimeout(slow);$('stato').textContent='La classifica non è disponibile. Riapri la pagina.'};
- const sub=(c,fn)=>db.collection(c).onSnapshot(s=>{const vero=!s.metadata.fromCache;fn(s.docs.map(d=>({...d.data(),id:d.id})),vero);if(c==='players'){if(vero||s.docs.length){loaded=true;clearTimeout(slow)}if(vero&&me&&!io()&&!s.metadata.hasPendingWrites&&!busy){me=null;LS.set('vh-me',null)}if(vero&&!me&&!chiesto){chiesto=true;setTimeout(()=>{if(!me&&!dlg.open)entra(false)},900)}}render()},err);
+ const sub=(c,fn)=>db.collection(c).onSnapshot(s=>{const vero=!s.metadata.fromCache;fn(s.docs.map(d=>({...d.data(),id:d.id})),vero);if(c==='players'){if(vero||s.docs.length){loaded=true;clearTimeout(slow)}if(vero&&me&&!io()&&!s.metadata.hasPendingWrites&&!busy){me=null;LS.set('vh-me',null)}}render()},err);
  sub('players',x=>P=x.filter(p=>typeof p.name==='string').sort((a,b)=>(a.c||0)-(b.c||0)));sub('log',(x,v)=>{L=x.filter(e=>Array.isArray(e.who));if(v)novita()});
  sub('attesa',(x,v)=>{X=x.filter(e=>Array.isArray(e.who));if(v)sistema()});sub('bids',x=>B=Object.fromEntries(x.map(e=>[e.id,+e.bonus||0])));sub('chores',x=>C=x.map(e=>({...e,pts:+e.pts||0})));sub('conf',x=>K=x.sort((a,b)=>a.at-b.at));sub('processi',(x,v)=>{N=x.filter(e=>typeof e.acc==='string');if(v)sistema()});sub('ruota',(x,v)=>{R=Object.fromEntries(x.map(e=>[e.id,e]));if(v&&!R.ultima)ultimaR??=0});
  sub('photos',x=>F=x.filter(e=>/^[0-9a-f]{32}$/.test(e.asset)).sort((a,b)=>a.at-b.at));window.claude.use('assets').then(a=>assets=a).catch(()=>{});sub('settings',x=>S=x.find(e=>e.id==='main')||{});
