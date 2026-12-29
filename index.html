@@ -142,6 +142,9 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #altri li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}#altri li>span:nth-child(2){flex:1}#altri b{display:block}#altri .pic .ico{width:52px;height:52px}#altri .num{font-size:22px;color:var(--gold)}#altri li>button:last-child:not(.pic){background:var(--bg)}.pall{display:inline-flex;gap:4px;vertical-align:middle;margin-right:4px}.pall u{width:11px;height:11px;border-radius:50%;border:2px solid var(--mute)}.pall .si{background:#6fe3a5!important;border-color:#6fe3a5}
 #log .num{font-size:23px}#log .x{min-width:44px;padding:0;background:none;color:var(--mute)}.apri{border-bottom:1px solid var(--line);padding:6px 0 12px}.apri summary{font:400 24px/1.2 Shrikhand,sans-serif;color:var(--gold);cursor:pointer;padding:10px 0}.passi{list-style:decimal;padding-left:24px}.passi li{margin-top:10px}
 #palco text{font:700 12px Figtree,sans-serif;fill:#fff6e6;stroke:#14090c;stroke-width:3;paint-order:stroke}.cambio{transition:transform 1.6s ease-in-out}.cammina .pers{animation:passo .4s ease-in-out 4}@keyframes passo{50%{transform:translateY(-7px) rotate(3deg)}}@media(prefers-reduced-motion:reduce){.cambio{transition:none}}
+#frecce button{font-size:26px;line-height:1;width:48px;padding:0 0 4px;margin-left:6px}
+#cast{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(5vw,16px);margin:14px calc(-1*max(5vw,16px)) 0;padding:4px max(5vw,16px) 10px;scrollbar-width:none}#cast::-webkit-scrollbar{display:none}#cast li{flex:0 0 min(62vw,236px);scroll-snap-align:start}
+#cast li button{position:relative;display:block;width:100%;height:392px;padding:0;overflow:hidden;border-radius:24px;border:3px solid #14090c;color:#fff;background:#0c4550}#cast .po{position:absolute;left:14px;top:6px;z-index:2;font-size:52px;color:#ffe14a;text-shadow:0 3px 0 #14090c,2px 0 0 #14090c,-2px 0 0 #14090c,0 -2px 0 #14090c}#cast .corpo{position:absolute;inset:14px 0 96px}#cast .giu{position:absolute;inset:auto 0 0;z-index:2;background:#04212b;border-top:3px solid #14090c;padding:9px 78px 11px 14px;min-height:92px;text-align:left}#cast .giu b{display:block;font:400 26px/1.1 Shrikhand,sans-serif;color:#ffe14a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cast .giu small{color:#fff6e6;line-height:1.25;margin-top:3px}#cast .giu em{position:absolute;right:12px;top:50%;translate:0 -50%;font-style:normal;background:#ffe14a;color:#06303a;border-radius:12px;padding:3px 10px 6px;font-size:26px}
 </style></head><body><div id="rete" role="status" hidden>Sei senza rete: riprovo da solo</div>
 <script src="firebase-app-compat.js"></script><script src="firebase-database-compat.js"></script><script src="config.js"></script><script src="rete.js"></script>
 <header data-w="villa">
@@ -152,8 +155,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <section data-w="villa" class="band"><div class="in">
 <button id="avviso" data-go="vota" hidden></button>
 <h2>Oggi in villa</h2><div id="oggi"></div><div id="wheel" hidden><svg viewBox="-104 -112 208 220" role="img" aria-label="Ruota con i concorrenti"><g id="disco"></g><path d="M-11-111H11L0-86Z" fill="#fff6e6" stroke="#14090c" stroke-width="3" stroke-linejoin="round"/><circle r="15" fill="#ffe14a" stroke="#14090c" stroke-width="3"/></svg></div><div id="ruota"></div></div></section>
-<section data-w="villa" class="band alt"><div class="in"><h2>Classifica</h2>
-<div class="row chips" id="filt" style="margin-top:14px"></div><div id="podio3"></div><ol id="rank"></ol></div></section>
+<section data-w="villa" class="band alt"><div class="in"><div class="row spread"><h2>Il cast</h2><span id="frecce"><button data-sc="-1" aria-label="Personaggi precedenti">‹</button><button data-sc="1" aria-label="Personaggi successivi">›</button></span></div>
+<div class="row chips" id="filt" style="margin-top:14px"></div><ul id="cast" tabindex="0" aria-label="Personaggi, dal primo all'ultimo in classifica"></ul><h3>Classifica</h3><ol id="rank"></ol></div></section>
 <section data-w="villa" class="band"><div class="in">
 <details class="apri"><summary>Come si gioca</summary><ol class="passi">
 <li><b>Hai fatto qualcosa?</b> Tocca il + e scegli cosa. I punti arrivano quando un altro conferma.</li>
@@ -333,6 +336,7 @@ async function chiudi(x,e){if(e.si){if(!x.solo)await db.doc('log/'+x.id).set({ki
 async function mandaVoti(x,ok){const id=nuovoId('a'),v=elett(x).some(p=>p.id===me)?{[me]:true}:{};const y={...x,autore:me,votes:v,at:Date.now(),id},e=esito(y,v);const{id:_,...doc}=y;return write(async()=>{if(e)await chiudi(y,e);else await db.doc('attesa/'+id).set(doc);if(x.usaBonus)await db.doc('bids/'+x.chore).delete()},ok)}
 async function vota(id,b){const x=X.find(e=>e.id===id);if(!x)return;const v={...x.votes,[me]:b},e=esito(x,v);await write(()=>e?chiudi(x,e):db.doc('attesa/'+id).update({votes:{[me]:b}}),e?.si?x.solo?'Approvato: ora è tra le prove':`Approvato: ${sg(x.pts)} a ${x.who.map(name).join(' e ')}`:e?'Bocciato: niente punti':'Voto registrato')}
 // ---- disegno
+let chiaveC='';
 function render(){
  const r=ranked(filter),tot=ranked('all'),n=now(),live=n>=DAYS[0][0]&&n<=DAYS[2][0],top=tot[0],mio=io();
  const left=Math.round((new Date(2026,11,31)-new Date(new Date().setHours(0,0,0,0)))/864e5);
@@ -341,9 +345,9 @@ function render(){
  $('io').hidden=!loaded||!db;$('io').className=mio?'':'solo';$('io').innerHTML=mio?ico(me)+esc(mio.name):P.length?'Accedi':'Crea personaggio';$('cta').hidden=!loaded||!db||!!mio;$('ripr').hidden=!P.length;
  mountain();
  $('filt').innerHTML=[['all','Totale'],...DAYS].map(([v,t])=>`<button data-f="${v}" aria-pressed="${v===filter}">${t}</button>`).join('');
- const rid=p=>`<li class="${p.id===me?'io':''}"><button data-pf="${esc(p.id)}"><span class="num pos">${r.findIndex(x=>x.id===p.id)+1}</span>${ico(p.id)}<b>${esc(p.name)}${p.id===me?' (tu)':''}</b><span class="num pt">${p.s}</span></button></li>`,pod=r.length>=3&&r[0].s>0;
- $('podio3').hidden=!pod;$('podio3').innerHTML=pod?[1,0,2].map(k=>r[k]).map((p,k)=>`<button data-pf="${esc(p.id)}" class="g${k}">${fondo(p)}<i>${figure(p)}</i><span class="num">${[2,1,3][k]}</span><b>${esc(p.name)}</b><em class="num">${p.s}</em></button>`).join(''):'';
- $('rank').innerHTML=(pod?r.slice(3):r).map(rid).join('')||(pod?'':'<li class="vuoto">Ancora nessuno. Crea il tuo personaggio per primo.</li>');
+ const rid=p=>`<li class="${p.id===me?'io':''}"><button data-pf="${esc(p.id)}"><span class="num pos">${r.findIndex(x=>x.id===p.id)+1}</span>${ico(p.id)}<b>${esc(p.name)}${p.id===me?' (tu)':''}</b><span class="num pt">${p.s}</span></button></li>`;
+ const ck=JSON.stringify([filter,me,r.map(p=>[p.id,p.name,p.s,p.av,p.motto])]);$('frecce').hidden=r.length<2;if(ck!==chiaveC){chiaveC=ck;const c=$('cast'),x=c.scrollLeft;c.hidden=!r.length;c.innerHTML=r.map((p,k)=>`<li><button data-pf="${esc(p.id)}" aria-label="Profilo di ${esc(p.name)}, ${k+1}° con ${p.s} punti">${fondo(p)}<span class="num po">${k+1}</span><i class="corpo">${figure(p)}</i><span class="giu"><b>${esc(p.name)}</b><small>${esc(p.motto||MOTTI[(p.c||0)%MOTTI.length])}</small><em class="num">${p.s}</em></span></button></li>`).join('');c.scrollLeft=x}
+ $('rank').innerHTML=r.map(rid).join('')||'<li class="vuoto">Ancora nessuno. Crea il tuo personaggio per primo.</li>';
  const g=live?GOLD[n]:null,go=chores().find(c=>c.id===g),alti=chores().filter(c=>B[c.id]);
  $('oggi').innerHTML=`<p style="margin-top:12px">${go?'':left>0?'Le faccende d\'oro partono il 31. Intanto fate le prove.':'La sfida è finita.'}</p>`+(go?`<button class="cosa oro" data-do="${go.id}">${icona(go)}<span><b>${esc(go.name)}</b><small>Faccenda d'oro: solo oggi vale doppio</small></span><em class="num">${(go.pts+(B[go.id]||0))*2}</em></button>`:'')+alti.filter(c=>c.id!==g).map(c=>`<button class="cosa" data-do="${esc(c.id)}">${icona(c)}<span><b>${esc(c.name)}</b><small>Nessuno la vuole: punti alzati di ${B[c.id]}</small></span><em class="num">${c.pts+B[c.id]}</em></button>`).join('');
  const by=fn=>{const x=P.map(p=>[p,L.reduce((s,e)=>s+(e.who.includes(p.id)?fn(e):0),0)]).sort((a,b)=>b[1]-a[1]);return x[0]?.[1]>0?x[0][0].name:null};
@@ -493,7 +497,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(d.esci!==undefined){me=null;LS.set('vh-me',null);prof.close();render();toast('Sei uscito. Per rientrare serve il PIN.')}
  else if(d.via){const io_=d.via===me;open(io_?'Vuoi lasciare la villa?':'Togliere dal cast '+name(d.via)+'?','<p style="margin-top:12px">Il personaggio e i suoi punti spariscono dalla classifica. Quello che ha fatto resta nel diario.</p>','Togli',async()=>{const ok=await write(()=>db.doc('players/'+d.via).delete(),'Ha lasciato la villa');if(ok){if(io_){me=null;LS.set('vh-me',null)}prof.close();render()}return ok})}
  else if(d.av)avatar(d.av);else if(d.ph)showPhoto(d.ph);else if(d.ev)evento(d.ev);
- else if(d.sc)$('rank').scrollBy({left:d.sc*222,behavior:'smooth'});
+ else if(d.sc){const c=$('cast'),li=[...c.children],w=li[1]?li[1].offsetLeft-li[0].offsetLeft:0;c.scrollBy({left:d.sc*w,behavior:'smooth'})}
  else if(d.si||d.no){if(serve())vota(d.si||d.no,!!d.si)}else if(d.rx)write(()=>db.doc('attesa/'+d.rx).delete(),'Ritirato');
  else if(d.gc||d.gi){if(serve())giudica(d.gc||d.gi,d.gc?'c':'i')}else if(d.dif)difesa(d.dif);else if(d.rit)write(()=>db.doc('processi/'+d.rit).delete(),'Accusa ritirata');
  else if(d.seg)write(()=>db.doc('log/'+d.seg).update({segreto:true}),'Adesso è top secret. I punti restano');
